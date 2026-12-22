@@ -300,12 +300,12 @@ window.__stPersona=window.__stPersona||{name:"김챗시",avatar:""};window.addEv
         if(dm.length===2&&who==='me'){
           next.pick={who,card:top,options:dm,phase:'deck'};
           next.log=msg;
-      if(!next.win){
+      if(!next.win&&who==='ai'){
         let dS=hwScore(next.aiCap).pts-hwScore(next.meCap).pts;
         let roll=Math.random();
-        if(roll<0.24){
+        if(roll<0.28){
           next.hongMsg=hwPickGesture();
-        }else if(roll<0.40){
+        }else if(roll<0.48){
           if(dS<=-2)next.hongMsg=Math.random()<0.55?hwPickShortBad():hwPickLine('losing');
           else if(dS>=3)next.hongMsg=hwPickLine('winning');
         }
