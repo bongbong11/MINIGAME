@@ -39,6 +39,70 @@ var HW_SPECS=[
   [11,['kwang',120],['ssang',121],['pi',122],['pi',123]],
   [12,['kwang',110],['yul',111],['tti',112],['ssang',113]]
 ];
+var HW_LINES={
+  start:[
+    "야, 뭘 그렇게 뚫어져라 보냐? 패 다 읽히겠다 ㅋㅋ",
+    "한 판 쏠쏠하게 가자고. 쫄리면 그냥 나가든지.",
+    "아, 담배 하나만 물고 치고 싶네. 빨리 내봐.",
+    "내가 좀 잘생겨서 집중 안 되냐? 빨리 골라라~"
+  ],
+  aiGood:[
+    "오~ 이거 달달한데? 미안하다, 내 손이 좀 맵지?",
+    "이야, 판이 나한테 웃어주네. 어쩔래?",
+    "ㅋㅋ 방금 표정 봤냐? 개웃기네 진짜.",
+    "내 손끝 감각 봐라. 이래서 내가 내기를 못 끊지."
+  ],
+  meGood:[
+    "어? 잠깐만, 방금 그거 좀 아픈데...",
+    "아 씨, 담배 어딨더라... 너 손에 뭐 숨겼지?",
+    "오~ 제법인데? 그래도 끝날 때까지는 모르는 거다?",
+    "칫, 잠깐 방심했네. 봐주면서 치려다 당했잖아."
+  ],
+  aiGo:[
+    "에이, 여기서 스톱하면 재미없지. 고! 한 번 더 가자.",
+    "쫄? 난 고 간다. 배로 먹어줄게 딱 기다려.",
+    "이 판은 내 거다. 고!"
+  ],
+  meGo:[
+    "오~ 배짱 좀 있는데? 좋다, 어디 한 번 가보자고!",
+    "고? 미쳤네 ㅋㅋ 그래, 나도 물러설 맘 없다.",
+    "후회할 텐데? 나 타짜 모드 들어간다."
+  ],
+  aiWin:[
+    "어휴, 수고했다~ 내기 진 거 잊지 마라? ㅋㅋ",
+    "잘생긴 놈이 화투까지 잘 치면 반칙인가?",
+    "다음 판엔 좀 더 머리 써서 와봐~ 아, 커피나 사와라."
+  ],
+  meWin:[
+    "아 뭐야, 이건 판이 이상한 거지 내 실력 탓 아님.",
+    "하... 봐줬더니 진짜 이기네. 딱 한 판만 더 해.",
+    "이번만 져준 거다. 웃지 마, 정들어."
+  ],
+  taunt:[
+    "뭐래, 아까부터 입만 살아서 ㅋㅋ 패나 잘 내봐.",
+    "어쭈? 도발하네? 다음 턴에 네 광 다 털어줄게.",
+    "아 시끄러워 ㅋㅋ 집중 흐리지 마, 담배 마려우니까.",
+    "그래, 그렇게 계속 떠들어라~ 내가 이기면 딱밤이다.",
+    "왜, 내 얼굴 보고 쫄아서 말로 때우는 거냐?"
+  ]
+};
+function hwPickLine(cat){let a=HW_LINES[cat]||HW_LINES.start;return a[Math.floor(Math.random()*a.length)];}
+function hwReadParentPersona(){
+  let name='나',avatar='';
+  try{
+    let pw=window.parent;
+    let ctx=pw?.SillyTavern?.getContext?.();
+    if(typeof ctx?.name1==='string'&&ctx.name1.trim())name=ctx.name1.trim();
+    let doc=pw?.document;
+    let img=doc?.querySelector('#user_avatar_block img.avatar, #user_avatar_block img, .persona_container.selected img, .mes[is_user="true"] .avatar img, img[src*="User%20Avatars"], img[src*="User Avatars"]');
+    if(img?.src)avatar=img.src;
+    if(!avatar&&typeof ctx?.user_avatar==='string'&&ctx.user_avatar.trim()){
+      let raw=ctx.user_avatar.trim();
+      avatar=raw.startsWith('http')||raw.startsWith('data:')?raw:new URL(raw.includes('/')?(raw.startsWith('/')?raw:'/'+raw):'/User Avatars/'+encodeURIComponent(raw),location.origin).href;
+    }
+  }catch{}
+  return {name,avatar};
+}
 var HW_TYPE_KO={kwang:'광',yul:'열',tti:'띠',ssang:'쌍피',pi:'피'};
 function hwBuildDeck(){
   let d=[];
@@ -113,7 +177,7 @@ function hwAiPick(aiHand,board,meCap,aiCap,diff){
 }
 window.__stPersona=window.__stPersona||{name:"나",avatar:""};window.addEventListener("message",e=>{if(e.data?.source==="st-mini-games-host"&&e.data?.type==="persona")window.__stPersona={name:e.data.name||"나",avatar:e.data.avatar||""};});function pc(){
   let [diff,setDiff]=(0,H0.useState)('normal'),
-  [persona,setPersona]=(0,H0.useState)(()=>window.__stPersona||{name:'나',avatar:''}),
+  [persona,setPersona]=(0,H0.useState)(()=>{let p0=hwReadParentPersona();return p0.avatar?p0:(window.__stPersona||p0);}),
   [st,setSt]=(0,H0.useState)(null),
   [soundOn,setSoundOn]=(0,H0.useState)(!0),
   soundRef=(0,H0.useRef)(!0),
@@ -148,7 +212,7 @@ window.__stPersona=window.__stPersona||{name:"나",avatar:""};window.addEventLis
     setSt({
       me,ai,board,deck,meCap:[],aiCap:[],
       turn:'me',busy:false,meGo:0,aiGo:0,meGoal:7,aiGoal:7,
-      pick:null,goPrompt:false,win:null,log:'바닥과 같은 월의 패를 터치해 먹으세요!',diff:dMode||diff
+      pick:null,goPrompt:false,win:null,log:'바닥과 같은 월의 패를 터치해 먹으세요!',hongMsg:hwPickLine('start'),diff:dMode||diff
     });
   };
   (0,H0.useEffect)(()=>{
@@ -158,7 +222,7 @@ window.__stPersona=window.__stPersona||{name:"나",avatar:""};window.addEventLis
         setPersona({name:e.data.name||'나',avatar:e.data.avatar||''});
       }
     };
-    window.addEventListener('message',onMsg);
+    let pNow=hwReadParentPersona();if(pNow.avatar||pNow.name!=='나')setPersona(pNow);window.addEventListener('message',onMsg);
     return ()=>{window.removeEventListener('message',onMsg);clearTimeout(aiTimer.current);};
   },[]);
   let runTurn=async(who,card,deckStepOnly,chosenBoardCard)=>{
@@ -182,11 +246,11 @@ window.__stPersona=window.__stPersona||{name:"나",avatar:""};window.addEventLis
           if(matches.length===3){
             matches.forEach(m=>{next.board.splice(next.board.indexOf(m),1);cap.push(m);});
             cap.push(card);
-            msg=(who==='me'?persona.name:'김홍진')+': 싹쓸이!';
+            msg=(who==='me'?persona.name:'김홍진')+': 싹쓸이!';next.hongMsg=hwPickLine(who==='ai'?'aiGood':'meGood');
           }else{
             next.board.splice(next.board.indexOf(take),1);
             cap.push(card,take);
-            msg=(who==='me'?persona.name:'김홍진')+': '+card.m+'월 먹음';
+            msg=(who==='me'?persona.name:'김홍진')+': '+card.m+'월 먹음';if(card.t==='kwang'||take.t==='kwang'||card.t==='ssang'||take.t==='ssang')next.hongMsg=hwPickLine(who==='ai'?'aiGood':'meGood');
           }
         }else{
           playClack(!1);
@@ -231,7 +295,7 @@ window.__stPersona=window.__stPersona||{name:"나",avatar:""};window.addEventLis
       if(who==='me'&&myS>=next.meGoal){
         if(next.me.length===0){
           let fin=hwFinalPts(next.meCap,next.aiCap,next.meGo);
-          next.win={winner:'me',pts:fin,text:'🎉 '+fin+'점으로 승리했습니다!'};
+          next.win={winner:'me',pts:fin,text:'🎉 '+fin+'점으로 승리했습니다!'};next.hongMsg=hwPickLine('meWin');
           next.busy=false;return next;
         }
         next.goPrompt=true;next.busy=false;return next;
@@ -243,15 +307,15 @@ window.__stPersona=window.__stPersona||{name:"나",avatar:""};window.addEventLis
         else stopNow=(next.ai.length<=2||myS>=5||aiS>=11);
         if(stopNow||next.ai.length===0){
           let fin=hwFinalPts(next.aiCap,next.meCap,next.aiGo);
-          next.win={winner:'ai',pts:fin,text:'🤖 김홍진이 '+fin+'점으로 스톱했습니다!'};
+          next.win={winner:'ai',pts:fin,text:'🤖 김홍진이 '+fin+'점으로 스톱했습니다!'};next.hongMsg=hwPickLine('aiWin');
           next.busy=false;return next;
         }
         next.aiGo++;next.aiGoal=aiS+1;
-        next.log='🔥 김홍진 '+next.aiGo+'고! ('+aiS+'점)';
+        next.log='🔥 김홍진 '+next.aiGo+'고! ('+aiS+'점)';next.hongMsg=hwPickLine('aiGo');
       }
       if(!next.me.length&&!next.ai.length){
         let winner=myS>aiS?'me':aiS>myS?'ai':'draw';
-        next.win={winner,pts:Math.max(myS,aiS),text:winner==='me'?'🎉 판 종료! 점수 우위로 승리!':winner==='ai'?'🤖 판 종료! 김홍진 승리!':'🤝 무승부 (나가리)'};
+        next.win={winner,pts:Math.max(myS,aiS),text:winner==='me'?'🎉 판 종료! 점수 우위로 승리!':winner==='ai'?'🤖 판 종료! 김홍진 승리!':'🤝 무승부 (나가리)'};next.hongMsg=hwPickLine(winner==='me'?'meWin':winner==='ai'?'aiWin':'start');
         next.busy=false;return next;
       }
       next.turn=who==='me'?'ai':'me';
@@ -285,7 +349,7 @@ window.__stPersona=window.__stPersona||{name:"나",avatar:""};window.addEventLis
       (0,O1.jsxs)("div",{className:"hw-diffs",children:[['easy','초급'],['normal','중급'],['pro','타짜']].map(([k,lbl])=>(0,O1.jsx)("button",{className:diff===k?"active":"",onClick:()=>{setDiff(k);initGame(k);},children:lbl},k))}),
       (0,O1.jsx)("span",{children:st.win?"판 종료":st.turn==='me'?"내 차례":"김홍진 차례..."}),
       (0,O1.jsx)("button",{onClick:()=>{let nv=!soundOn;soundRef.current=nv;setSoundOn(nv);if(nv)playClack(!0);},children:soundOn?"♪ 켜짐":"♪ 꺼짐"}),
-      (0,O1.jsx)("button",{onClick:()=>initGame(diff),children:"새 판"})
+      (0,O1.jsx)("button",{onClick:()=>setSt(cur=>cur?{...cur,hongMsg:hwPickLine("taunt")}:cur),children:"😏 도발"}),(0,O1.jsx)("button",{onClick:()=>initGame(diff),children:"새 판"})
     ]}),
     (0,O1.jsxs)("div",{className:"hw-status",children:[
       (0,O1.jsxs)("div",{className:"hw-pill",children:[
@@ -294,7 +358,7 @@ window.__stPersona=window.__stPersona||{name:"나",avatar:""};window.addEventLis
       ]}),
       (0,O1.jsx)("div",{className:"hw-opp-hand",children:st.ai.map((_,idx)=>(0,O1.jsx)("div",{className:"hw-back"},idx))})
     ]}),
-    (0,O1.jsx)("div",{className:"hw-cap-row",children:renderCaps(st.aiCap,"김홍진이 먹은 패")}),
+    (0,O1.jsxs)("div",{className:"hw-bubble",children:[(0,O1.jsx)("b",{children:"김홍진:"})," ",st.hongMsg]}),(0,O1.jsx)("div",{className:"hw-cap-row",children:renderCaps(st.aiCap,"김홍진이 먹은 패")}),
     (0,O1.jsxs)("div",{className:"hw-deck",children:[(0,O1.jsx)("div",{className:"hw-back"}),(0,O1.jsxs)("span",{children:["남은 패 ",st.deck.length,"장"]})]}),
     (0,O1.jsx)("div",{className:"hw-board",children:st.board.map(c=>(0,O1.jsx)("div",{className:"hw-card",children:(0,O1.jsx)("img",{src:`./assets/hwatu/${c.id}.svg`,alt:c.m+"월"})},c.id))}),
     (0,O1.jsx)("div",{className:"hw-log",children:st.log}),
@@ -304,8 +368,8 @@ window.__stPersona=window.__stPersona||{name:"나",avatar:""};window.addEventLis
     ]}),
     st.goPrompt&&(0,O1.jsxs)("div",{className:"hw-modal",children:[
       (0,O1.jsxs)("span",{children:["🎉 ",ms.pts,"점 달성!"]}),
-      (0,O1.jsx)("button",{className:"go",onClick:()=>setSt(cur=>{let n={...cur,meGo:cur.meGo+1,meGoal:ms.pts+1,goPrompt:false,turn:'ai',log:'🔥 '+persona.name+' '+(cur.meGo+1)+'고!'};aiTimer.current=setTimeout(()=>setSt(c2=>{if(!c2||c2.win||c2.turn!=='ai')return c2;let idx=hwAiPick(c2.ai,c2.board,c2.meCap,c2.aiCap,c2.diff);setTimeout(()=>runTurn('ai',c2.ai[idx],false,null),0);return c2;}),500);return n;}),children:"고 (+1점)"}),
-      (0,O1.jsx)("button",{className:"stop",onClick:()=>setSt(cur=>({...cur,goPrompt:false,win:{winner:'me',pts:hwFinalPts(cur.meCap,cur.aiCap,cur.meGo),text:'🏆 '+hwFinalPts(cur.meCap,cur.aiCap,cur.meGo)+'점으로 스톱 승리!'}})),children:"스톱!"})
+      (0,O1.jsx)("button",{className:"go",onClick:()=>setSt(cur=>{let n={...cur,meGo:cur.meGo+1,meGoal:ms.pts+1,goPrompt:false,turn:'ai',log:'🔥 '+persona.name+' '+(cur.meGo+1)+'고!',hongMsg:hwPickLine('meGo')};aiTimer.current=setTimeout(()=>setSt(c2=>{if(!c2||c2.win||c2.turn!=='ai')return c2;let idx=hwAiPick(c2.ai,c2.board,c2.meCap,c2.aiCap,c2.diff);setTimeout(()=>runTurn('ai',c2.ai[idx],false,null),0);return c2;}),500);return n;}),children:"고 (+1점)"}),
+      (0,O1.jsx)("button",{className:"stop",onClick:()=>setSt(cur=>({...cur,goPrompt:false,win:{winner:'me',pts:hwFinalPts(cur.meCap,cur.aiCap,cur.meGo),text:'🏆 '+hwFinalPts(cur.meCap,cur.aiCap,cur.meGo)+'점으로 스톱 승리!'},hongMsg:hwPickLine('meWin')})),children:"스톱!"})
     ]}),
     st.win&&(0,O1.jsxs)("div",{className:`hw-modal ${st.win.winner==='me'?'hwatu-win':''}`,children:[
       (0,O1.jsx)("span",{children:st.win.text}),
@@ -363,9 +427,13 @@ function cdRuns(t){
 function cdAnalyze(t,swapPair,stage){
   let {hRuns,vRuns}=cdRuns(t);
   let rm=new Set(),spawns=new Map();
-  if(!hRuns.length&&!vRuns.length)return {rm,spawns};
+  let hasSq=!1;for(let r=0;r<X-1&&!hasSq;r++)for(let col=0;col<X-1;col++){let n=r*X+col,k=t[n]?.k;if(k!=null&&k>=0&&t[n+1]?.k===k&&t[n+X]?.k===k&&t[n+X+1]?.k===k){hasSq=!0;break;}}if(!hRuns.length&&!vRuns.length&&!hasSq)return {rm,spawns};
   for(let r of hRuns)for(let idx of r.cells)rm.add(idx);
   for(let r of vRuns)for(let idx of r.cells)rm.add(idx);
+  for(let r=0;r<X-1;r++)for(let col=0;col<X-1;col++){
+    let n=r*X+col,k=t[n]?.k;
+    if(k!=null&&k>=0&&t[n+1]?.k===k&&t[n+X]?.k===k&&t[n+X+1]?.k===k){rm.add(n);rm.add(n+1);rm.add(n+X);rm.add(n+X+1);}
+  }
   if(swapPair&&swapPair.length){
     let pickPos=cells=>{
       for(let s of swapPair)if(cells.includes(s))return s;

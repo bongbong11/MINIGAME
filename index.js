@@ -10,7 +10,7 @@ function getFloatingTitle() {
     if (!charName || charName === 'SillyTavern System') return '실리야 잠만기다려봐';
     const last = charName.charCodeAt(charName.length - 1);
     const hasBatchim = last >= 0xAC00 && last <= 0xD7A3 && (last - 0xAC00) % 28 !== 0;
-    return `${charName}${hasBatchim ? '아' : '야'} 잠깐만 기다려봐`;
+    return `${charName}${hasBatchim ? '아' : '야'} 기다려봐, 좀!`;
 }
 
 function getPersonaInfo() {
@@ -19,19 +19,20 @@ function getPersonaInfo() {
     try {
         const ctx = globalThis.SillyTavern?.getContext?.();
         if (typeof ctx?.name1 === 'string' && ctx.name1.trim()) name = ctx.name1.trim();
-        if (typeof ctx?.user_avatar === 'string' && ctx.user_avatar.trim()) {
-            const raw = ctx.user_avatar.trim();
-            avatar = raw.startsWith('http') || raw.startsWith('data:')
+        const rawAv = ctx?.user_avatar || ctx?.powerUserSettings?.default_persona;
+        if (typeof rawAv === 'string' && rawAv.trim()) {
+            const raw = rawAv.trim();
+            avatar = raw.startsWith('http') || raw.startsWith('data:') || raw.startsWith('blob:')
                 ? raw
                 : raw.includes('/')
                     ? new URL(raw.startsWith('/') ? raw : `/${raw}`, location.origin).href
                     : new URL(`/User Avatars/${encodeURIComponent(raw)}`, location.origin).href;
         }
     } catch {}
-    if (!avatar) {
-        const img = document.querySelector('#user_avatar_block img.avatar, img[src*="User%20Avatars"], img[src*="User Avatars"]');
-        if (img?.src) avatar = img.src;
-    }
+    const domImg = document.querySelector(
+        '#user_avatar_block img.avatar, #user_avatar_block img, .persona_container.selected img, .mes[is_user="true"] .avatar img, img[src*="User%20Avatars"], img[src*="User Avatars"]'
+    );
+    if (domImg?.src) avatar = domImg.src;
     return { name, avatar };
 }
 
