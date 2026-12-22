@@ -336,14 +336,6 @@ window.__stPersona=window.__stPersona||{name:"나",avatar:""};window.addEventLis
     },8000);
     return ()=>clearTimeout(slowTimer.current);
   },[st?.turn,st?.busy,st?.win,st?.me?.length,st?.hongMsg]);
-  (0,H0.useEffect)(()=>{
-    clearTimeout(msgTimer.current);
-    if(!st?.hongMsg)return;
-    msgTimer.current=setTimeout(()=>{
-      setSt(cur=>cur&&!cur.win?{...cur,hongMsg:''}:cur);
-    },6500);
-    return ()=>clearTimeout(msgTimer.current);
-  },[st?.hongMsg,st?.win]);
   if(!st)return null;
   let ms=hwScore(st.meCap),as=hwScore(st.aiCap);
   let bMonths=new Set(st.board.map(c=>c.m));
