@@ -36,6 +36,13 @@ function getPersonaInfo() {
     return { name, avatar };
 }
 
+function postHostState(overlay, type) {
+    const frame = overlay?.querySelector('iframe');
+    if (frame?.contentWindow) {
+        frame.contentWindow.postMessage({ source: 'st-mini-games-host', type }, location.origin);
+    }
+}
+
 function syncGameContext(overlay) {
     const titleEl = overlay.querySelector('.st-mini-games-title');
     if (titleEl) titleEl.textContent = getFloatingTitle();
@@ -64,7 +71,7 @@ function createOverlay() {
     frame.title = '심심풀이 미니게임';
     frame.allow = 'autoplay';
     const gameUrl = new URL('./game.html', import.meta.url);
-    gameUrl.searchParams.set('v', '9.1.5');
+    gameUrl.searchParams.set('v', '9.2.0');
     frame.src = gameUrl.href;
     frame.addEventListener('load', () => syncGameContext(overlay));
     const close = document.createElement('button');
@@ -72,7 +79,10 @@ function createOverlay() {
     close.type = 'button';
     close.textContent = '×';
     close.setAttribute('aria-label', '게임 닫기');
-    close.addEventListener('click', () => overlay.classList.remove('active'));
+    close.addEventListener('click', () => {
+        postHostState(overlay, 'pause');
+        overlay.classList.remove('active');
+    });
     const resizeHandle = document.createElement('div');
     resizeHandle.className = 'st-mini-games-resize';
     resizeHandle.setAttribute('role', 'separator');
@@ -109,8 +119,8 @@ function createOverlay() {
     resizeHandle.addEventListener('pointermove', event => {
         if (!resizing) return;
         const rect = panel.getBoundingClientRect();
-        const minWidth = Math.min(320, window.innerWidth - rect.left);
-        const minHeight = Math.min(400, window.innerHeight - rect.top);
+        const minWidth = Math.min(280, window.innerWidth - rect.left);
+        const minHeight = Math.min(340, window.innerHeight - rect.top);
         const width = Math.min(window.innerWidth - rect.left, Math.max(minWidth, resizing.width + event.clientX - resizing.x));
         const height = Math.min(window.innerHeight - rect.top, Math.max(minHeight, resizing.height + event.clientY - resizing.y));
         panel.style.setProperty('width', `${width}px`, 'important');
@@ -129,6 +139,7 @@ function openMiniGames() {
         const overlay = createOverlay();
         syncGameContext(overlay);
         overlay.classList.add('active');
+        postHostState(overlay, 'resume');
     }, 50);
     return '';
 }
