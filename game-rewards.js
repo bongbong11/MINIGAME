@@ -10,7 +10,7 @@ let paidMilestones = 0;
 let scheduled = false;
 let interacted = false;
 const WIN_SELECTORS = {
-    solitaire: '.win', slide: '.slide-win',
+    solitaire: '.win', hwatu: '.hwatu-win',
     match: '.match-result:not(.fail)', sudoku: '.sudoku-win',
 };
 
@@ -47,27 +47,23 @@ function readScore(panel, selector, pattern) {
 function inspect() {
     const panel = document.querySelector('#root > .game-panel') || document.querySelector('#root .game-panel');
     if (!panel) return;
-    const game = ['slide', 'match', 'sudoku', 'snake', 'brick']
+    const game = ['hwatu', 'match', 'sudoku', 'brick']
         .find(name => panel.classList.contains(`${name}-panel`)) || 'solitaire';
     if (!game) return;
     if (game !== currentGame) {
         currentGame = game;
         interacted = false;
         winVisible = !!WIN_SELECTORS[game] && !!panel.querySelector(WIN_SELECTORS[game]);
-        lastScore = game === 'snake' ? readScore(panel, '.snake-toolbar', /점수\s*(\d+)/)
-            : game === 'brick' ? readScore(panel, '.brick-toolbar', /(\d+)\s*점/) : 0;
-        paidMilestones = Math.min(20, Math.floor(lastScore / (game === 'snake' ? 5 : 100)));
+        lastScore = game === 'brick' ? readScore(panel, '.brick-toolbar', /(\d+)\s*점/) : 0;
+        paidMilestones = Math.min(20, Math.floor(lastScore / 100));
         return; // A previously completed/saved game is not a new achievement.
     }
 
-    if (game === 'snake' || game === 'brick') {
-        const score = game === 'snake'
-            ? readScore(panel, '.snake-toolbar', /점수\s*(\d+)/)
-            : readScore(panel, '.brick-toolbar', /(\d+)\s*점/);
+    if (game === 'brick') {
+        const score = readScore(panel, '.brick-toolbar', /(\d+)\s*점/);
         if (score < lastScore) paidMilestones = 0; // New round.
         lastScore = score;
-        const step = game === 'snake' ? 5 : 100;
-        const reached = Math.min(20, Math.floor(score / step));
+        const reached = Math.min(20, Math.floor(score / 100));
         while (paidMilestones < reached) {
             paidMilestones++;
             if (interacted) announce(game, 'score');
@@ -76,7 +72,7 @@ function inspect() {
     }
 
     const won = !!panel.querySelector(WIN_SELECTORS[game]);
-    if (won && !winVisible && interacted) announce(game, 'complete');
+    if (won && !winVisible && interacted) announce(game === 'hwatu' ? 'slide' : game, 'complete');
     winVisible = won;
 }
 

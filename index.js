@@ -1,6 +1,49 @@
 import { SlashCommand } from '../../../slash-commands/SlashCommand.js';
 import { SlashCommandParser } from '../../../slash-commands/SlashCommandParser.js';
 
+function getFloatingTitle() {
+    let charName = '';
+    try {
+        const ctx = globalThis.SillyTavern?.getContext?.();
+        if (typeof ctx?.name2 === 'string') charName = ctx.name2.trim();
+    } catch {}
+    if (!charName || charName === 'SillyTavern System') return '실리야 잠만기다려봐';
+    const last = charName.charCodeAt(charName.length - 1);
+    const hasBatchim = last >= 0xAC00 && last <= 0xD7A3 && (last - 0xAC00) % 28 !== 0;
+    return `${charName}${hasBatchim ? '아' : '야'} 잠깐만 기다려봐`;
+}
+
+function getPersonaInfo() {
+    let name = '나';
+    let avatar = '';
+    try {
+        const ctx = globalThis.SillyTavern?.getContext?.();
+        if (typeof ctx?.name1 === 'string' && ctx.name1.trim()) name = ctx.name1.trim();
+        if (typeof ctx?.user_avatar === 'string' && ctx.user_avatar.trim()) {
+            const raw = ctx.user_avatar.trim();
+            avatar = raw.startsWith('http') || raw.startsWith('data:')
+                ? raw
+                : raw.includes('/')
+                    ? new URL(raw.startsWith('/') ? raw : `/${raw}`, location.origin).href
+                    : new URL(`/User Avatars/${encodeURIComponent(raw)}`, location.origin).href;
+        }
+    } catch {}
+    if (!avatar) {
+        const img = document.querySelector('#user_avatar_block img.avatar, img[src*="User%20Avatars"], img[src*="User Avatars"]');
+        if (img?.src) avatar = img.src;
+    }
+    return { name, avatar };
+}
+
+function syncGameContext(overlay) {
+    const titleEl = overlay.querySelector('.st-mini-games-title');
+    if (titleEl) titleEl.textContent = getFloatingTitle();
+    const frame = overlay.querySelector('iframe');
+    if (frame?.contentWindow) {
+        frame.contentWindow.postMessage({ source: 'st-mini-games-host', type: 'persona', ...getPersonaInfo() }, location.origin);
+    }
+}
+
 function createOverlay() {
     let overlay = document.querySelector('#st-mini-games-overlay');
     if (overlay) return overlay;
@@ -13,13 +56,16 @@ function createOverlay() {
     panel.className = 'st-mini-games-panel';
     const titlebar = document.createElement('div');
     titlebar.className = 'st-mini-games-titlebar';
-    titlebar.textContent = '심심풀이';
+    const titleText = document.createElement('span');
+    titleText.className = 'st-mini-games-title';
+    titleText.textContent = getFloatingTitle();
     const frame = document.createElement('iframe');
     frame.title = '심심풀이 미니게임';
     frame.allow = 'autoplay';
     const gameUrl = new URL('./game.html', import.meta.url);
-    gameUrl.searchParams.set('v', '9.0.5');
+    gameUrl.searchParams.set('v', '9.0.6');
     frame.src = gameUrl.href;
+    frame.addEventListener('load', () => syncGameContext(overlay));
     const close = document.createElement('button');
     close.className = 'st-mini-games-close';
     close.type = 'button';
@@ -30,7 +76,7 @@ function createOverlay() {
     resizeHandle.className = 'st-mini-games-resize';
     resizeHandle.setAttribute('role', 'separator');
     resizeHandle.setAttribute('aria-label', '게임 창 크기 조절');
-    titlebar.append(close);
+    titlebar.append(titleText, close);
     panel.append(titlebar, frame, resizeHandle);
     overlay.append(panel);
     let drag = null;
@@ -78,7 +124,11 @@ function createOverlay() {
 
 function openMiniGames() {
     // Let SillyTavern finish consuming the slash command before mounting the UI.
-    window.setTimeout(() => createOverlay().classList.add('active'), 50);
+    window.setTimeout(() => {
+        const overlay = createOverlay();
+        syncGameContext(overlay);
+        overlay.classList.add('active');
+    }, 50);
     return '';
 }
 

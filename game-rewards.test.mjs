@@ -4,11 +4,10 @@ import vm from 'node:vm';
 
 const sent = [];
 const handlers = {};
-const state = { game: 'snake', score: 0, won: false };
+const state = { game: 'brick', score: 0, won: false };
 const panel = {
     classList: { contains: name => name === 'game-panel' || name === `${state.game}-panel` },
     querySelector(selector) {
-        if (selector === '.snake-toolbar') return { textContent: `점수 ${state.score}` };
         if (selector === '.brick-toolbar') return { textContent: `레벨 1/100 ${state.score}점` };
         return state.won ? {} : null;
     },
@@ -27,27 +26,28 @@ const inspect = () => vm.runInContext('inspect()', sandbox);
 const interact = () => handlers.pointerdown({ target: { closest: () => panel } });
 
 interact();
-state.score = 5; inspect(); inspect();
+state.score = 90; inspect();
+assert.equal(sent.length, 0);
+state.score = 100; inspect(); inspect();
 assert.equal(sent.length, 1);
-assert.equal(sent[0].game, 'snake');
-state.score = 10; inspect();
+assert.equal(sent[0].game, 'brick');
+state.score = 200; inspect();
 assert.equal(sent.length, 2);
 state.score = 0; inspect();
-state.score = 5; inspect();
+state.score = 100; inspect();
 assert.equal(sent.length, 3);
 
-state.game = 'slide'; state.won = false; inspect();
+state.game = 'hwatu'; state.won = false; inspect();
 interact();
 state.won = true; inspect(); inspect();
 assert.equal(sent.length, 4);
+assert.equal(sent[3].game, 'slide');
 assert.equal(sent[3].achievement, 'complete');
 state.game = 'sudoku'; state.won = true; inspect();
 assert.equal(sent.length, 4, 'An already-completed game must not pay on mount');
-state.game = 'brick'; state.score = 0; state.won = false; inspect();
+state.game = 'match'; state.won = false; inspect();
 interact();
-state.score = 90; inspect();
-assert.equal(sent.length, 4);
-state.score = 100; inspect();
+state.won = true; inspect(); inspect();
 assert.equal(sent.length, 5);
-assert.equal(sent[4].game, 'brick');
+assert.equal(sent[4].game, 'match');
 console.log('MINIGAME reward detection passed');
