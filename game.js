@@ -59,6 +59,25 @@ function hwPickLine(cat){
   let e=HW_EMO_BY_CAT[cat]||HW_EMO_BY_CAT.start;
   return e[Math.floor(Math.random()*e.length)]+' '+a[Math.floor(Math.random()*a.length)];
 }
+function hwLoadProfile(fallback){
+  try{let raw=localStorage.getItem('hwatu-profile-v1');if(raw){let j=JSON.parse(raw);return {meName:j.meName||fallback?.name||'나',meAvatar:j.meAvatar||fallback?.avatar||'',aiAvatar:j.aiAvatar||''};}}catch{}
+  return {meName:fallback?.name||'나',meAvatar:fallback?.avatar||'',aiAvatar:''};
+}
+function hwSaveProfile(prof){try{localStorage.setItem('hwatu-profile-v1',JSON.stringify(prof));}catch{}}
+function hwResizeImg(file,cb){
+  let r=new FileReader();
+  r.onload=()=>{
+    let img=new Image();
+    img.onload=()=>{
+      let cvs=document.createElement('canvas'),sz=144;cvs.width=sz;cvs.height=sz;
+      let ctx=cvs.getContext('2d'),min=Math.min(img.width,img.height),sx=(img.width-min)/2,sy=(img.height-min)/2;
+      ctx.drawImage(img,sx,sy,min,min,0,0,sz,sz);
+      cb(cvs.toDataURL('image/jpeg',0.85));
+    };
+    img.src=r.result;
+  };
+  r.readAsDataURL(file);
+}
 function hwReadParentPersona(){
   let name='나',avatar='';
   try{
@@ -149,7 +168,10 @@ function hwAiPick(aiHand,board,meCap,aiCap,diff){
 }
 window.__stPersona=window.__stPersona||{name:"나",avatar:""};window.addEventListener("message",e=>{if(e.data?.source==="st-mini-games-host"&&e.data?.type==="persona")window.__stPersona={name:e.data.name||"나",avatar:e.data.avatar||""};});function pc(){
   let [diff,setDiff]=(0,H0.useState)('normal'),
-  [persona,setPersona]=(0,H0.useState)(()=>{let p0=hwReadParentPersona();return p0.avatar?p0:(window.__stPersona||p0);}),
+  [prof,setProf]=(0,H0.useState)(()=>hwLoadProfile(hwReadParentPersona())),
+  [showSet,setShowSet]=(0,H0.useState)(!1),
+  persona={name:prof.meName||'나',avatar:prof.meAvatar||''},
+  updateProf=patch=>{setProf(prev=>{let nx={...prev,...patch};hwSaveProfile(nx);return nx;});},
   [st,setSt]=(0,H0.useState)(null),
   [soundOn,setSoundOn]=(0,H0.useState)(!0),
   [taunts,setTaunts]=(0,H0.useState)([]),
@@ -209,10 +231,10 @@ window.__stPersona=window.__stPersona||{name:"나",avatar:""};window.addEventLis
     initGame('normal');
     let onMsg=e=>{
       if(e.data?.source==='st-mini-games-host'&&e.data?.type==='persona'){
-        setPersona({name:e.data.name||'나',avatar:e.data.avatar||''});
+        setProf(prev=>prev.meAvatar?prev:{...prev,meName:prev.meName==='나'?(e.data.name||'나'):prev.meName,meAvatar:e.data.avatar||''});
       }
     };
-    let pNow=hwReadParentPersona();if(pNow.avatar||pNow.name!=='나')setPersona(pNow);window.addEventListener('message',onMsg);
+    window.addEventListener('message',onMsg);
     return ()=>{window.removeEventListener('message',onMsg);clearTimeout(aiTimer.current);clearTimeout(slowTimer.current);};
   },[]);
   let runTurn=async(who,card,deckStepOnly,chosenBoardCard)=>{
@@ -352,11 +374,11 @@ window.__stPersona=window.__stPersona||{name:"나",avatar:""};window.addEventLis
       (0,O1.jsxs)("div",{className:"hw-diffs",children:[['easy','초급'],['normal','중급'],['pro','타짜']].map(([k,lbl])=>(0,O1.jsx)("button",{className:diff===k?"active":"",onClick:()=>{setDiff(k);initGame(k);},children:lbl},k))}),
       (0,O1.jsx)("span",{children:st.win?"판 종료":st.turn==='me'?"내 차례":"김홍진 차례..."}),
       (0,O1.jsx)("button",{onClick:()=>{let nv=!soundOn;soundRef.current=nv;setSoundOn(nv);if(nv)playClack(!0);},children:soundOn?"♪ 켜짐":"♪ 꺼짐"}),
-      (0,O1.jsx)("button",{onClick:fireTaunt,children:"🖕 도발"}),(0,O1.jsx)("button",{onClick:()=>initGame(diff),children:"새 판"})
+      (0,O1.jsx)("button",{onClick:fireTaunt,children:"🖕 도발"}),(0,O1.jsx)("button",{onClick:()=>setShowSet(v=>!v),children:"⚙️ 설정"}),(0,O1.jsx)("button",{onClick:()=>initGame(diff),children:"새 판"})
     ]}),
     (0,O1.jsxs)("div",{className:"hw-status",children:[
       (0,O1.jsxs)("div",{className:"hw-pill",children:[
-        (0,O1.jsx)("div",{className:"hw-pfp hw-sil",children:(0,O1.jsxs)("svg",{viewBox:"0 0 24 24",children:[(0,O1.jsx)("circle",{cx:"12",cy:"8",r:"4"}),(0,O1.jsx)("path",{d:"M4 20c0-4 3.6-6 8-6s8 2 8 6v1H4v-1z"})]})}),
+        prof.aiAvatar?(0,O1.jsx)("img",{className:"hw-pfp",src:prof.aiAvatar,alt:"김홍진"}):(0,O1.jsx)("div",{className:"hw-pfp hw-sil",children:(0,O1.jsxs)("svg",{viewBox:"0 0 24 24",children:[(0,O1.jsx)("circle",{cx:"12",cy:"8",r:"4"}),(0,O1.jsx)("path",{d:"M4 20c0-4 3.6-6 8-6s8 2 8 6v1H4v-1z"})]})}),
         (0,O1.jsxs)("div",{children:[(0,O1.jsxs)("div",{children:[(0,O1.jsx)("b",{children:"김홍진"})," · ",(0,O1.jsxs)("b",{children:[as.pts+(st.aiGo>0?st.aiGo:0),"점"]}),st.aiGo>0?` (${st.aiGo}고)`:""]}),(0,O1.jsxs)("div",{className:"hw-sub",children:["광",as.kw," 열",as.yul," 띠",as.tti," 피",as.pi]})]})
       ]}),
       (0,O1.jsx)("div",{className:"hw-opp-hand",children:st.ai.map((_,idx)=>(0,O1.jsx)("div",{className:"hw-back"},idx))})
@@ -365,6 +387,24 @@ window.__stPersona=window.__stPersona||{name:"나",avatar:""};window.addEventLis
     (0,O1.jsxs)("div",{className:"hw-deck",children:[(0,O1.jsx)("div",{className:"hw-back"}),(0,O1.jsxs)("span",{children:["남은 패 ",st.deck.length,"장"]})]}),
     (0,O1.jsx)("div",{className:"hw-board",children:st.board.map(c=>(0,O1.jsx)("div",{className:"hw-card",children:(0,O1.jsx)("img",{src:`./assets/hwatu/${c.id}.svg`,alt:c.m+"월"})},c.id))}),
     (0,O1.jsx)("div",{className:"hw-log",children:st.log}),
+    showSet&&(0,O1.jsxs)("div",{className:"hw-modal hw-settings",children:[
+      (0,O1.jsxs)("div",{className:"hw-set-head",children:[(0,O1.jsx)("strong",{children:"⚙️ 프로필 설정"}),(0,O1.jsx)("button",{onClick:()=>setShowSet(!1),children:"닫기"})]}),
+      (0,O1.jsxs)("label",{className:"hw-set-row",children:[(0,O1.jsx)("span",{children:"내 이름"}),(0,O1.jsx)("input",{type:"text",value:prof.meName,placeholder:"이름 입력",onChange:e=>updateProf({meName:e.target.value})})]}),
+      (0,O1.jsxs)("div",{className:"hw-set-row",children:[
+        (0,O1.jsx)("span",{children:"내 사진"}),
+        (0,O1.jsxs)("div",{className:"hw-set-actions",children:[
+          (0,O1.jsx)("input",{type:"file",accept:"image/*",onChange:e=>{let f=e.target.files?.[0];if(f)hwResizeImg(f,url=>updateProf({meAvatar:url}));}}),
+          prof.meAvatar&&(0,O1.jsx)("button",{onClick:()=>updateProf({meAvatar:""}),children:"초기화"})
+        ]})
+      ]}),
+      (0,O1.jsxs)("div",{className:"hw-set-row",children:[
+        (0,O1.jsx)("span",{children:"김홍진 사진"}),
+        (0,O1.jsxs)("div",{className:"hw-set-actions",children:[
+          (0,O1.jsx)("input",{type:"file",accept:"image/*",onChange:e=>{let f=e.target.files?.[0];if(f)hwResizeImg(f,url=>updateProf({aiAvatar:url}));}}),
+          prof.aiAvatar&&(0,O1.jsx)("button",{onClick:()=>updateProf({aiAvatar:""}),children:"초기화"})
+        ]})
+      ]})
+    ]}),
     st.pick&&(0,O1.jsxs)("div",{className:"hw-modal",children:[
       (0,O1.jsx)("span",{children:"먹을 패 선택:"}),
       st.pick.options.map(opt=>(0,O1.jsx)("button",{className:"hw-pick-btn",onClick:()=>runTurn(st.pick.who,st.pick.card,st.pick.phase==='deck',opt),children:(0,O1.jsx)("img",{src:`./assets/hwatu/${opt.id}.svg`,alt:""})},opt.id))
