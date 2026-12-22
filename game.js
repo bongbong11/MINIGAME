@@ -141,7 +141,7 @@ function hwFinalPts(winCap,loseCap,goCnt){
   if(w.pi>=10&&l.pi>0&&l.pi<=5)total*=2;
   return total;
 }
-function hwAiPick(aiHand,board,meCap,aiCap,diff){
+function hwAiPick(aiHand,board,meCap,aiCap,diff,meHand,deck){
   if(diff==='easy'&&Math.random()<0.3){
     return Math.floor(Math.random()*aiHand.length);
   }
@@ -150,11 +150,17 @@ function hwAiPick(aiHand,board,meCap,aiCap,diff){
   let hongDanger=[1,2,3].filter(m=>meHas.has(m+':tti')).length>=2;
   let cheongDanger=[6,9,10].filter(m=>meHas.has(m+':tti')).length>=2;
   let choDanger=[4,5,7].filter(m=>meHas.has(m+':tti')).length>=2;
-  let kwDanger=meCap.filter(c=>c.t==='kwang').length>=2;
+  let meKw=meCap.filter(c=>c.t==='kwang').length;
+  let aiKw=aiCap.filter(c=>c.t==='kwang').length;
+  let mePi=meCap.reduce((s,c)=>s+(c.t==='ssang'?2:c.t==='pi'?1:0),0);
+  let kwDanger=meKw>=2;
   let monthCnt={};
   aiHand.forEach(c=>{monthCnt[c.m]=(monthCnt[c.m]||0)+1;});
   let seenCnt={};
   [...board,...meCap,...aiCap].forEach(c=>{seenCnt[c.m]=(seenCnt[c.m]||0)+1;});
+  let meMonths=new Set((meHand||[]).map(c=>c.m));
+  let top=deck&&deck[0]?deck[0]:null;
+  let adv=diff==='normal'||diff==='pro';
   let bestIdx=0,bestScore=-9999;
   aiHand.forEach((c,idx)=>{
     let matches=board.filter(b=>b.m===c.m);
@@ -162,21 +168,34 @@ function hwAiPick(aiHand,board,meCap,aiCap,diff){
     if(matches.length>0){
       let bestTake=Math.max(...matches.map(hwVal));
       sc=20+bestTake+hwVal(c);
-      if(matches.length===3)sc+=18; // 싹쓸이/폭탄
-      if(diff==='pro'){
+      if(matches.length===3)sc+=18;
+      if(adv){
         if(c.t==='yul'&&godoriDanger&&[2,4,8].includes(c.m))sc+=25;
         if(c.t==='tti'&&((hongDanger&&[1,2,3].includes(c.m))||(cheongDanger&&[6,9,10].includes(c.m))||(choDanger&&[4,5,7].includes(c.m))))sc+=18;
         if(c.t==='kwang'&&kwDanger)sc+=22;
         if(matches.some(m=>m.t==='kwang')&&kwDanger)sc+=25;
       }
+      if(diff==='pro'){
+        if(meMonths.has(c.m))sc+=10;
+        if(top&&top.m===c.m&&matches.length===1)sc+=26;
+        if(top&&top.m!==c.m&&board.some(b=>b.m===top.m))sc+=12;
+        if(mePi<=5&&(c.t==='ssang'||matches.some(m=>m.t==='ssang')))sc+=18;
+        if(mePi<=5&&(c.t==='pi'||matches.some(m=>m.t==='pi')))sc+=10;
+        if(meKw===0&&aiKw>=2&&(c.t==='kwang'||matches.some(m=>m.t==='kwang')))sc+=28;
+      }
     }else{
       sc=-hwVal(c)*2;
-      if(diff==='pro'){
-        if(monthCnt[c.m]>=2)sc-=14; // 손패 페어 아끼기
-        if((seenCnt[c.m]||0)>=2)sc+=6; // 이미 많이 빠진 안전한 월 버리기
+      if(adv){
+        if(monthCnt[c.m]>=2)sc-=14;
+        if((seenCnt[c.m]||0)>=2)sc+=6;
         if(c.t==='yul'&&godoriDanger&&[2,4,8].includes(c.m))sc-=30;
         if(c.t==='kwang'&&kwDanger)sc-=28;
         if(c.t==='tti'&&((hongDanger&&[1,2,3].includes(c.m))||(cheongDanger&&[6,9,10].includes(c.m))||(choDanger&&[4,5,7].includes(c.m))))sc-=22;
+      }
+      if(diff==='pro'){
+        if(top&&top.m===c.m)sc+=34+hwVal(top);
+        else if(meMonths.has(c.m))sc-=45+hwVal(c)*3;
+        if(mePi<=5&&(c.t==='pi'||c.t==='ssang'))sc-=16;
       }
     }
     if(sc>bestScore){bestScore=sc;bestIdx=idx;}
@@ -356,8 +375,8 @@ window.__stPaused=window.__stPaused||!1;window.__stPersona=window.__stPersona||{
       if(who==='ai'&&aiS>=next.aiGoal){
         let stopNow=false;
         if(next.diff==='easy')stopNow=true;
-        else if(next.diff==='normal')stopNow=(next.ai.length<=3||aiS>=9);
-        else stopNow=(next.ai.length<=2||myS>=5||aiS>=11);
+        else if(next.diff==='normal')stopNow=(next.ai.length<=2||myS>=5||aiS>=10);
+        else stopNow=(next.ai.length<=1||myS>=6||aiS>=13);
         if(stopNow||next.ai.length===0){
           let fin=hwFinalPts(next.aiCap,next.meCap,next.aiGo);
           next.win={winner:'ai',pts:fin,text:'🤖 김홍진이 '+fin+'점으로 스톱했습니다!'};next.hongMsg=hwPickLine('aiWin');
@@ -377,7 +396,7 @@ window.__stPaused=window.__stPaused||!1;window.__stPersona=window.__stPersona||{
         aiTimer.current=setTimeout(()=>{
           setSt(cur=>{
             if(!cur||cur.win||cur.turn!=='ai'||cur.busy)return cur;
-            let idx=hwAiPick(cur.ai,cur.board,cur.meCap,cur.aiCap,cur.diff);
+            let idx=hwAiPick(cur.ai,cur.board,cur.meCap,cur.aiCap,cur.diff,cur.me,cur.deck);
             setTimeout(()=>runTurn('ai',cur.ai[idx],false,null),0);
             return cur;
           });
