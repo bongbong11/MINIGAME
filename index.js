@@ -14,7 +14,7 @@ function getFloatingTitle() {
 }
 
 function getPersonaInfo() {
-    let name = '나';
+    let name = '김챗시';
     let avatar = '';
     try {
         const ctx = globalThis.SillyTavern?.getContext?.();

@@ -60,8 +60,8 @@ function hwPickLine(cat){
   return e[Math.floor(Math.random()*e.length)]+' '+a[Math.floor(Math.random()*a.length)];
 }
 function hwLoadProfile(fallback){
-  try{let raw=localStorage.getItem('hwatu-profile-v1');if(raw){let j=JSON.parse(raw);return {meName:j.meName||fallback?.name||'나',meAvatar:j.meAvatar||fallback?.avatar||'',aiAvatar:j.aiAvatar||''};}}catch{}
-  return {meName:fallback?.name||'나',meAvatar:fallback?.avatar||'',aiAvatar:''};
+  try{let raw=localStorage.getItem('hwatu-profile-v1');if(raw){let j=JSON.parse(raw);return {meName:j.meName||fallback?.name||'김챗시',meAvatar:j.meAvatar||fallback?.avatar||'',aiAvatar:j.aiAvatar||''};}}catch{}
+  return {meName:fallback?.name||'김챗시',meAvatar:fallback?.avatar||'',aiAvatar:''};
 }
 function hwSaveProfile(prof){try{localStorage.setItem('hwatu-profile-v1',JSON.stringify(prof));}catch{}}
 function hwResizeImg(file,cb){
@@ -166,11 +166,11 @@ function hwAiPick(aiHand,board,meCap,aiCap,diff){
   });
   return bestIdx;
 }
-window.__stPersona=window.__stPersona||{name:"나",avatar:""};window.addEventListener("message",e=>{if(e.data?.source==="st-mini-games-host"&&e.data?.type==="persona")window.__stPersona={name:e.data.name||"나",avatar:e.data.avatar||""};});function pc(){
+window.__stPersona=window.__stPersona||{name:"김챗시",avatar:""};window.addEventListener("message",e=>{if(e.data?.source==="st-mini-games-host"&&e.data?.type==="persona")window.__stPersona={name:e.data.name||"나",avatar:e.data.avatar||""};});function pc(){
   let [diff,setDiff]=(0,H0.useState)('normal'),
   [prof,setProf]=(0,H0.useState)(()=>hwLoadProfile(hwReadParentPersona())),
   [showSet,setShowSet]=(0,H0.useState)(!1),
-  persona={name:prof.meName||'나',avatar:prof.meAvatar||''},
+  persona={name:prof.meName||'김챗시',avatar:prof.meAvatar||''},
   updateProf=patch=>{setProf(prev=>{let nx={...prev,...patch};hwSaveProfile(nx);return nx;});},
   [st,setSt]=(0,H0.useState)(null),
   [soundOn,setSoundOn]=(0,H0.useState)(!0),
@@ -231,7 +231,7 @@ window.__stPersona=window.__stPersona||{name:"나",avatar:""};window.addEventLis
     initGame('normal');
     let onMsg=e=>{
       if(e.data?.source==='st-mini-games-host'&&e.data?.type==='persona'){
-        setProf(prev=>prev.meAvatar?prev:{...prev,meName:prev.meName==='나'?(e.data.name||'나'):prev.meName,meAvatar:e.data.avatar||''});
+        setProf(prev=>prev.meAvatar?prev:{...prev,meName:prev.meName==='나'?(e.data.name||'김챗시'):prev.meName,meAvatar:e.data.avatar||''});
       }
     };
     window.addEventListener('message',onMsg);
@@ -389,7 +389,7 @@ window.__stPersona=window.__stPersona||{name:"나",avatar:""};window.addEventLis
     (0,O1.jsx)("div",{className:"hw-log",children:st.log}),
     showSet&&(0,O1.jsxs)("div",{className:"hw-modal hw-settings",children:[
       (0,O1.jsxs)("div",{className:"hw-set-head",children:[(0,O1.jsx)("strong",{children:"⚙️ 프로필 설정"}),(0,O1.jsx)("button",{onClick:()=>setShowSet(!1),children:"닫기"})]}),
-      (0,O1.jsxs)("label",{className:"hw-set-row",children:[(0,O1.jsx)("span",{children:"내 이름"}),(0,O1.jsx)("input",{type:"text",value:prof.meName,placeholder:"이름 입력",onChange:e=>updateProf({meName:e.target.value})})]}),
+      (0,O1.jsxs)("label",{className:"hw-set-row",children:[(0,O1.jsx)("span",{children:"내 이름"}),(0,O1.jsx)("input",{type:"text",value:prof.meName,placeholder:"김챗시",onChange:e=>updateProf({meName:e.target.value})})]}),
       (0,O1.jsxs)("div",{className:"hw-set-row",children:[
         (0,O1.jsx)("span",{children:"내 사진"}),
         (0,O1.jsxs)("div",{className:"hw-set-actions",children:[
