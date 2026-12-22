@@ -258,11 +258,11 @@ window.__stPersona=window.__stPersona||{name:"김챗시",avatar:""};window.addEv
           if(matches.length===3){
             matches.forEach(m=>{next.board.splice(next.board.indexOf(m),1);cap.push(m);});
             cap.push(card);
-            msg=(who==='me'?persona.name:'김홍진')+': 싹쓸이!';next.hongMsg=hwPickLine(who==='ai'?'aiGood':'meGood');
+            msg=(who==='me'?persona.name:'김홍진')+': 싹쓸이!';if(Math.random()<0.45)next.hongMsg=hwPickLine(who==='ai'?'aiGood':'meGood');
           }else{
             next.board.splice(next.board.indexOf(take),1);
             cap.push(card,take);
-            msg=(who==='me'?persona.name:'김홍진')+': '+card.m+'월 먹음';if(card.t==='kwang'||take.t==='kwang'||card.t==='ssang'||take.t==='ssang')next.hongMsg=hwPickLine(who==='ai'?'aiGood':'meGood');
+            msg=(who==='me'?persona.name:'김홍진')+': '+card.m+'월 먹음';if((card.t==='kwang'||take.t==='kwang'||card.t==='ssang'||take.t==='ssang')&&Math.random()<0.4)next.hongMsg=hwPickLine(who==='ai'?'aiGood':'meGood');
           }
         }else{
           playClack(!1);
@@ -285,8 +285,8 @@ window.__stPersona=window.__stPersona||{name:"김챗시",avatar:""};window.addEv
           next.log=msg;
       if(!next.win){
         let dS=hwScore(next.aiCap).pts-hwScore(next.meCap).pts;
-        if(dS<=-3&&Math.random()<0.45)next.hongMsg=hwPickLine('losing');
-        else if(dS>=3&&Math.random()<0.45)next.hongMsg=hwPickLine('winning');
+        if(dS<=-3&&Math.random()<0.22)next.hongMsg=hwPickLine('losing');
+        else if(dS>=3&&Math.random()<0.22)next.hongMsg=hwPickLine('winning');
       }
           return next;
         }
