@@ -429,9 +429,8 @@ window.__stPaused=window.__stPaused||!1;window.__stPersona=window.__stPersona||{
     (0,O1.jsxs)("div",{className:"hw-toolbar",children:[
       (0,O1.jsx)("strong",{children:"🎴 하우스 오브 김홍진"}),
       (0,O1.jsxs)("div",{className:"hw-diffs",children:[['easy','초급'],['normal','중급'],['pro','타짜']].map(([k,lbl])=>(0,O1.jsx)("button",{className:diff===k?"active":"",onClick:()=>{setDiff(k);initGame(k);},children:lbl},k))}),
-      (0,O1.jsx)("span",{children:st.win?"판 종료":st.turn==='me'?"내 차례":"김홍진 차례..."}),
       (0,O1.jsx)("button",{onClick:()=>{let nv=!soundOn;soundRef.current=nv;setSoundOn(nv);if(nv)playClack(!0);},children:soundOn?"♪ 켜짐":"♪ 꺼짐"}),
-      (0,O1.jsx)("button",{onClick:fireTaunt,children:"🖕 도발"}),(0,O1.jsx)("button",{onClick:()=>setShowSet(v=>!v),children:"⚙️ 설정"}),(0,O1.jsx)("button",{onClick:()=>initGame(diff),children:"새 판"})
+      (0,O1.jsx)("button",{onClick:()=>setShowSet(v=>!v),children:"⚙️ 설정"}),(0,O1.jsx)("button",{onClick:()=>initGame(diff),children:"새 판"})
     ]}),
     (0,O1.jsxs)("div",{className:"hw-status",children:[
       (0,O1.jsxs)("div",{className:"hw-pill",children:[
@@ -479,7 +478,7 @@ window.__stPaused=window.__stPaused||!1;window.__stPersona=window.__stPersona||{
     (0,O1.jsxs)("div",{className:"hw-status",children:[
       (0,O1.jsxs)("div",{className:"hw-pill",children:[
         persona.avatar?(0,O1.jsx)("img",{className:"hw-pfp",src:persona.avatar,alt:persona.name}):(0,O1.jsx)("div",{className:"hw-pfp hw-sil",children:"🧑"}),
-        (0,O1.jsxs)("div",{children:[(0,O1.jsxs)("div",{children:[(0,O1.jsx)("b",{children:persona.name})," · ",(0,O1.jsxs)("b",{children:[ms.pts+(st.meGo>0?st.meGo:0),"점"]}),st.meGo>0?` (${st.meGo}고)`:""]}),(0,O1.jsxs)("div",{className:"hw-sub",children:["광",ms.kw," 열",ms.yul," 띠",ms.tti," 피",ms.pi]})]})
+        (0,O1.jsxs)("div",{children:[(0,O1.jsxs)("div",{children:[(0,O1.jsx)("b",{children:persona.name}),(0,O1.jsx)("button",{className:"hw-taunt-btn",onClick:fireTaunt,title:"도발하기",children:"🖕"})," · ",(0,O1.jsxs)("b",{children:[ms.pts+(st.meGo>0?st.meGo:0),"점"]}),st.meGo>0?` (${st.meGo}고)`:""]}),(0,O1.jsxs)("div",{className:"hw-sub",children:["광",ms.kw," 열",ms.yul," 띠",ms.tti," 피",ms.pi]})]})
       ]})
     ]}),
     (0,O1.jsx)("div",{className:"hw-taunt-layer",children:taunts.map(t=>(0,O1.jsx)("span",{className:"hw-fly",style:{"--dx":t.dx+"px","--rot":t.rot+"deg"},children:t.icon||"🖕"},t.id))}),
