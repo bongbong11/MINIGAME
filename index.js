@@ -92,7 +92,7 @@ function createOverlay() {
     frame.title = '심심풀이 미니게임';
     frame.allow = 'autoplay';
     const gameUrl = new URL('./game.html', import.meta.url);
-    gameUrl.searchParams.set('v', '9.2.4');
+    gameUrl.searchParams.set('v', '9.2.5');
     frame.src = gameUrl.href;
     frame.addEventListener('load', () => syncGameContext(overlay));
     const close = document.createElement('button');
@@ -137,17 +137,27 @@ function createOverlay() {
         panel.style.transform = 'none';
         panel.style.left = `${rect.left}px`;
         panel.style.top = `${rect.top}px`;
-        resizing = { x: event.clientX, y: event.clientY, width: rect.width, height: rect.height, left: rect.left, top: rect.top };
+        resizing = { x: event.clientX, y: event.clientY, width: rect.width, height: rect.height, left: rect.left, top: rect.top, aspect: rect.width / Math.max(1, rect.height) };
         resizeHandle.setPointerCapture(event.pointerId);
     });
     resizeHandle.addEventListener('pointermove', event => {
         if (!resizing) return;
         const vw = window.innerWidth || document.documentElement.clientWidth;
         const vh = window.innerHeight || document.documentElement.clientHeight;
-        const minWidth = Math.min(260, vw - resizing.left - 4);
-        const minHeight = Math.min(320, vh - resizing.top - 4);
-        const width = Math.min(vw - resizing.left - 4, Math.max(minWidth, resizing.width + event.clientX - resizing.x));
-        const height = Math.min(vh - resizing.top - 4, Math.max(minHeight, resizing.height + event.clientY - resizing.y));
+        const maxW = vw - resizing.left - 4;
+        const maxH = vh - resizing.top - 4;
+        const dx = event.clientX - resizing.x;
+        const dy = event.clientY - resizing.y;
+        let width = Math.abs(dx / resizing.width) >= Math.abs(dy / resizing.height)
+            ? resizing.width + dx
+            : (resizing.height + dy) * resizing.aspect;
+        const minW = Math.min(200, maxW);
+        width = Math.max(minW, Math.min(maxW, width));
+        let height = width / resizing.aspect;
+        if (height > maxH) {
+            height = maxH;
+            width = height * resizing.aspect;
+        }
         panel.style.setProperty('width', `${width}px`, 'important');
         panel.style.setProperty('height', `${height}px`, 'important');
     });
