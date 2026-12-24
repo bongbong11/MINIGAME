@@ -39,10 +39,11 @@ function getPersonaInfo() {
 function clampPanelToViewport(overlay) {
     const panel = overlay?.querySelector('.st-mini-games-panel');
     if (!panel) return;
-    const vw = document.documentElement.clientWidth || window.innerWidth;
-    const vh = document.documentElement.clientHeight || window.innerHeight;
+    const vw = window.innerWidth || document.documentElement.clientWidth;
+    const vh = window.innerHeight || document.documentElement.clientHeight;
     const pad = 4;
     const rect = panel.getBoundingClientRect();
+    if (vw < 100 || vh < 100 || rect.width < 10 || rect.height < 10) return;
     const maxW = Math.max(240, vw - pad * 2);
     const maxH = Math.max(300, vh - pad * 2);
     if (rect.width > maxW) panel.style.setProperty('width', `${maxW}px`, 'important');
@@ -91,7 +92,7 @@ function createOverlay() {
     frame.title = '심심풀이 미니게임';
     frame.allow = 'autoplay';
     const gameUrl = new URL('./game.html', import.meta.url);
-    gameUrl.searchParams.set('v', '9.2.2');
+    gameUrl.searchParams.set('v', '9.2.3');
     frame.src = gameUrl.href;
     frame.addEventListener('load', () => syncGameContext(overlay));
     const close = document.createElement('button');
@@ -164,7 +165,7 @@ function openMiniGames() {
         const overlay = createOverlay();
         syncGameContext(overlay);
         overlay.classList.add('active');
-        clampPanelToViewport(overlay);
+        window.requestAnimationFrame(() => clampPanelToViewport(overlay));
         postHostState(overlay, 'resume');
     }, 50);
     return '';
