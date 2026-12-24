@@ -243,8 +243,11 @@ header nav button{flex:0 0 auto;white-space:nowrap}
 .game-panel:not(.match-panel):not(.brick-panel):not(.hwatu-panel):not(.sudoku-panel) .stacked:last-of-type{height:108px}
 .brick-stage canvas{width:auto!important;height:100%!important;max-width:100%!important;max-height:100%!important;aspect-ratio:4/5;object-fit:contain}
 .match-grid{--gem:56px}
-.hw-board{width:440px;max-width:100%!important;box-sizing:border-box}
-.hw-card{width:54px;height:82px}
+.hwatu-panel{gap:3px!important;padding:8px!important}
+.hw-cap-zone{min-height:36px}
+.hw-board{width:440px;max-width:100%!important;box-sizing:border-box;padding:6px 10px;gap:6px}
+.hw-card{width:46px;height:70px}
+.hw-hand .hw-card{width:52px;height:78px}
 .sudoku-wrap{flex-direction:row;gap:14px;justify-content:center}
 .sudoku-grid{--sdk:48px}
 .sudoku-pad{grid-template-columns:repeat(3,38px);width:auto;gap:5px}
