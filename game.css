@@ -243,7 +243,7 @@ header nav button{flex:0 0 auto;white-space:nowrap}
 .game-panel:not(.match-panel):not(.brick-panel):not(.hwatu-panel):not(.sudoku-panel) .stacked{height:18px}
 .game-panel:not(.match-panel):not(.brick-panel):not(.hwatu-panel):not(.sudoku-panel) .stacked:has(.card-back){height:9px}
 .game-panel:not(.match-panel):not(.brick-panel):not(.hwatu-panel):not(.sudoku-panel) .stacked:last-of-type{height:108px}
-.brick-stage canvas{width:auto!important;height:100%!important;max-width:100%!important;max-height:100%!important;aspect-ratio:4/5;object-fit:contain}
+.brick-stage canvas{width:auto!important;height:auto!important;max-width:100%!important;max-height:100%!important;aspect-ratio:4/5;object-fit:contain}
 .match-grid{--gem:56px}
 .hwatu-panel{gap:3px!important;padding:8px!important}
 .hw-cap-zone{min-height:36px}
@@ -279,22 +279,23 @@ main.is-portrait .brick-toolbar{gap:3px}
 main.is-portrait .brick-toolbar strong{display:none}
 main.is-portrait .brick-toolbar span,main.is-portrait .brick-toolbar select,main.is-portrait .brick-toolbar button{height:23px;padding:2px 5px;font-size:10px}
 main.is-portrait .brick-items{gap:5px;font-size:9px}
-main.is-portrait .hwatu-panel{padding:6px!important;gap:4px}
-main.is-portrait .hw-toolbar{gap:3px;padding:4px 6px;font-size:10px}
+main.is-portrait .hwatu-panel{padding:5px!important;gap:3px!important}
+main.is-portrait .hw-toolbar{gap:3px;padding:3px 5px;font-size:10px}
 main.is-portrait .hw-toolbar strong{display:none}
-main.is-portrait .hw-toolbar span,main.is-portrait .hw-toolbar button{height:24px;padding:2px 6px;font-size:11px}
-main.is-portrait .hw-status{padding:4px 6px;font-size:11px}
-main.is-portrait .hw-pfp{width:26px;height:26px}
-main.is-portrait .hw-back{width:14px;height:22px}
-main.is-portrait .hw-cap-row{gap:3px;padding:3px}
-main.is-portrait .hw-cap-zone{min-height:34px;padding:2px 4px}
-main.is-portrait .hw-cap-cards{min-height:24px}
-main.is-portrait .hw-mini{width:18px;height:27px;margin-left:-6px}
-main.is-portrait .hw-board{gap:5px;padding:5px;width:100%}
-main.is-portrait .hw-card{width:46px;height:70px}
-main.is-portrait .hw-hand{gap:3px;padding-top:2px}
-main.is-portrait .hw-bubble{font-size:11px;padding:4px 7px}
-main.is-portrait .hw-log{font-size:11px;min-height:14px}
+main.is-portrait .hw-toolbar span,main.is-portrait .hw-toolbar button{height:23px;padding:2px 6px;font-size:10px}
+main.is-portrait .hw-status{padding:3px 6px;font-size:11px}
+main.is-portrait .hw-pfp{width:24px;height:24px}
+main.is-portrait .hw-back{width:13px;height:20px}
+main.is-portrait .hw-cap-row{gap:3px;padding:2px 3px}
+main.is-portrait .hw-cap-zone{min-height:30px;padding:1px 4px}
+main.is-portrait .hw-cap-cards{min-height:20px}
+main.is-portrait .hw-mini{width:16px;height:24px;margin-left:-5px}
+main.is-portrait .hw-board{gap:4px;padding:4px;width:100%}
+main.is-portrait .hw-card{width:42px;height:60px}
+main.is-portrait .hw-hand{gap:3px;padding-top:1px}
+main.is-portrait .hw-bubble{font-size:11px;padding:3px 7px}
+main.is-portrait .hw-log{font-size:10px;min-height:13px}
+main.is-portrait .hw-fly{font-size:40px}
 main.is-portrait .sudoku-wrap{flex-direction:column;gap:8px;justify-content:center}
 main.is-portrait .sudoku-grid{--sdk:40px}
 main.is-portrait .sudoku-pad{grid-template-columns:repeat(11,1fr);width:min(100%,380px);gap:3px}

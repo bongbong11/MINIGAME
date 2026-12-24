@@ -36,24 +36,35 @@ function getPersonaInfo() {
     return { name, avatar };
 }
 
+function getViewportBox() {
+    const vv = window.visualViewport;
+    return {
+        vw: Math.floor(vv?.width || window.innerWidth || document.documentElement.clientWidth),
+        vh: Math.floor(vv?.height || window.innerHeight || document.documentElement.clientHeight),
+        ox: Math.floor(vv?.offsetLeft || 0),
+        oy: Math.floor(vv?.offsetTop || 0),
+    };
+}
+
 function clampPanelToViewport(overlay) {
     const panel = overlay?.querySelector('.st-mini-games-panel');
     if (!panel) return;
-    const vw = window.innerWidth || document.documentElement.clientWidth;
-    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const { vw, vh, ox, oy } = getViewportBox();
     const pad = 4;
     const rect = panel.getBoundingClientRect();
     if (vw < 100 || vh < 100 || rect.width < 10 || rect.height < 10) return;
-    const maxW = Math.max(240, vw - pad * 2);
-    const maxH = Math.max(300, vh - pad * 2);
+    const maxW = Math.max(220, vw - pad * 2);
+    const maxH = Math.max(280, vh - pad * 2);
     if (rect.width > maxW) panel.style.setProperty('width', `${maxW}px`, 'important');
     if (rect.height > maxH) panel.style.setProperty('height', `${maxH}px`, 'important');
     const r2 = panel.getBoundingClientRect();
     if (panel.style.transform === 'none') {
-        const clampedLeft = Math.min(Math.max(pad, vw - r2.width - pad), Math.max(pad, r2.left));
-        const clampedTop = Math.min(Math.max(pad, vh - r2.height - pad), Math.max(pad, r2.top));
-        panel.style.left = `${clampedLeft}px`;
-        panel.style.top = `${clampedTop}px`;
+        const minL = ox + pad;
+        const minT = oy + pad;
+        const maxL = Math.max(minL, ox + vw - r2.width - pad);
+        const maxT = Math.max(minT, oy + vh - r2.height - pad);
+        panel.style.left = `${Math.min(maxL, Math.max(minL, r2.left))}px`;
+        panel.style.top = `${Math.min(maxT, Math.max(minT, r2.top))}px`;
     }
 }
 
@@ -92,7 +103,7 @@ function createOverlay() {
     frame.title = '심심풀이 미니게임';
     frame.allow = 'autoplay';
     const gameUrl = new URL('./game.html', import.meta.url);
-    gameUrl.searchParams.set('v', '9.2.7');
+    gameUrl.searchParams.set('v', '9.2.8');
     frame.src = gameUrl.href;
     frame.addEventListener('load', () => syncGameContext(overlay));
     const close = document.createElement('button');
@@ -142,10 +153,9 @@ function createOverlay() {
     });
     resizeHandle.addEventListener('pointermove', event => {
         if (!resizing) return;
-        const vw = window.innerWidth || document.documentElement.clientWidth;
-        const vh = window.innerHeight || document.documentElement.clientHeight;
-        const maxW = vw - resizing.left - 4;
-        const maxH = vh - resizing.top - 4;
+        const { vw, vh, ox, oy } = getViewportBox();
+        const maxW = ox + vw - resizing.left - 4;
+        const maxH = oy + vh - resizing.top - 4;
         const dx = event.clientX - resizing.x;
         const dy = event.clientY - resizing.y;
         let width = Math.abs(dx / resizing.width) >= Math.abs(dy / resizing.height)
@@ -169,6 +179,7 @@ function createOverlay() {
     };
     window.addEventListener('resize', onWinResize);
     window.addEventListener('orientationchange', onWinResize);
+    window.visualViewport?.addEventListener('resize', onWinResize);
     document.body.append(overlay);
     return overlay;
 }

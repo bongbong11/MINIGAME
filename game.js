@@ -784,22 +784,49 @@ function Mc(){
   let[t,l]=(0,S1.useState)(()=>{try{let sv=localStorage.getItem("mini-active-tab-v1");return["solitaire","brick","slide","match","sudoku"].includes(sv)?sv:"match"}catch{return"match"}});
   let mainRef=(0,S1.useRef)(null);
   (0,S1.useEffect)(()=>{
+    let rafId=0,lastKey="";
     let fit=()=>{
+      rafId=0;
       let el=mainRef.current;
       if(!el)return;
-      let w=window.innerWidth||410,h=window.innerHeight||660;
+      let vv=window.visualViewport;
+      let w=Math.floor(vv?.width||window.innerWidth||0),h=Math.floor(vv?.height||window.innerHeight||0);
+      if(w<50||h<50)return;
       let portrait=h>w;
       let bw=portrait?410:780,bh=portrait?660:640;
-      let sc=Math.min(w/bw,h/bh);
       el.classList.toggle("is-portrait",portrait);
       el.style.width=bw+"px";
       el.style.height=bh+"px";
+      let panel=el.querySelector(".game-panel");
+      let cw=Math.max(bw,el.scrollWidth,panel?panel.scrollWidth+12:0);
+      let ch=Math.max(bh,el.scrollHeight,panel?panel.scrollHeight+(portrait?46:52):0);
+      let sc=Math.min(w/cw,h/ch);
+      let key=`${portrait?1:0}:${cw}:${ch}:${sc.toFixed(4)}`;
+      if(key===lastKey)return;
+      lastKey=key;
+      el.style.width=cw+"px";
+      el.style.height=ch+"px";
       el.style.transform=`translate(-50%,-50%) scale(${sc})`;
     };
-    fit();
-    window.addEventListener("resize",fit);
-    return ()=>window.removeEventListener("resize",fit);
+    let schedule=()=>{if(!rafId)rafId=window.requestAnimationFrame(fit);};
+    schedule();
+    window.addEventListener("resize",schedule);
+    window.addEventListener("st-resume",schedule);
+    window.visualViewport?.addEventListener("resize",schedule);
+    let ro=typeof ResizeObserver!=="undefined"?new ResizeObserver(schedule):null;
+    ro?.observe(document.documentElement);
+    let mo=typeof MutationObserver!=="undefined"&&mainRef.current?new MutationObserver(schedule):null;
+    mo?.observe(mainRef.current,{childList:!0,subtree:!0});
+    return ()=>{
+      if(rafId)window.cancelAnimationFrame(rafId);
+      window.removeEventListener("resize",schedule);
+      window.removeEventListener("st-resume",schedule);
+      window.visualViewport?.removeEventListener("resize",schedule);
+      ro?.disconnect();
+      mo?.disconnect();
+    };
   },[]);
+  (0,S1.useEffect)(()=>{window.dispatchEvent(new Event("st-resume"));},[t]);
   let switchTab=nx=>{if(nx===t)return;window.dispatchEvent(new Event("st-pause"));try{localStorage.setItem("mini-active-tab-v1",nx)}catch{}l(nx)};
   return (0,w.jsxs)("main",{ref:mainRef,children:[
     (0,w.jsx)("header",{children:(0,w.jsxs)("nav",{children:[
