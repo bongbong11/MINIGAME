@@ -92,7 +92,7 @@ function createOverlay() {
     frame.title = '심심풀이 미니게임';
     frame.allow = 'autoplay';
     const gameUrl = new URL('./game.html', import.meta.url);
-    gameUrl.searchParams.set('v', '9.2.3');
+    gameUrl.searchParams.set('v', '9.2.4');
     frame.src = gameUrl.href;
     frame.addEventListener('load', () => syncGameContext(overlay));
     const close = document.createElement('button');
@@ -134,16 +134,20 @@ function createOverlay() {
         event.preventDefault();
         event.stopPropagation();
         const rect = panel.getBoundingClientRect();
-        resizing = { x: event.clientX, y: event.clientY, width: rect.width, height: rect.height };
+        panel.style.transform = 'none';
+        panel.style.left = `${rect.left}px`;
+        panel.style.top = `${rect.top}px`;
+        resizing = { x: event.clientX, y: event.clientY, width: rect.width, height: rect.height, left: rect.left, top: rect.top };
         resizeHandle.setPointerCapture(event.pointerId);
     });
     resizeHandle.addEventListener('pointermove', event => {
         if (!resizing) return;
-        const rect = panel.getBoundingClientRect();
-        const minWidth = Math.min(280, window.innerWidth - rect.left);
-        const minHeight = Math.min(340, window.innerHeight - rect.top);
-        const width = Math.min(window.innerWidth - rect.left, Math.max(minWidth, resizing.width + event.clientX - resizing.x));
-        const height = Math.min(window.innerHeight - rect.top, Math.max(minHeight, resizing.height + event.clientY - resizing.y));
+        const vw = window.innerWidth || document.documentElement.clientWidth;
+        const vh = window.innerHeight || document.documentElement.clientHeight;
+        const minWidth = Math.min(260, vw - resizing.left - 4);
+        const minHeight = Math.min(320, vh - resizing.top - 4);
+        const width = Math.min(vw - resizing.left - 4, Math.max(minWidth, resizing.width + event.clientX - resizing.x));
+        const height = Math.min(vh - resizing.top - 4, Math.max(minHeight, resizing.height + event.clientY - resizing.y));
         panel.style.setProperty('width', `${width}px`, 'important');
         panel.style.setProperty('height', `${height}px`, 'important');
     });
