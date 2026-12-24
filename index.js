@@ -36,6 +36,26 @@ function getPersonaInfo() {
     return { name, avatar };
 }
 
+function clampPanelToViewport(overlay) {
+    const panel = overlay?.querySelector('.st-mini-games-panel');
+    if (!panel) return;
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const vh = document.documentElement.clientHeight || window.innerHeight;
+    const pad = 4;
+    const rect = panel.getBoundingClientRect();
+    const maxW = Math.max(240, vw - pad * 2);
+    const maxH = Math.max(300, vh - pad * 2);
+    if (rect.width > maxW) panel.style.setProperty('width', `${maxW}px`, 'important');
+    if (rect.height > maxH) panel.style.setProperty('height', `${maxH}px`, 'important');
+    const r2 = panel.getBoundingClientRect();
+    if (panel.style.transform === 'none') {
+        const clampedLeft = Math.min(Math.max(pad, vw - r2.width - pad), Math.max(pad, r2.left));
+        const clampedTop = Math.min(Math.max(pad, vh - r2.height - pad), Math.max(pad, r2.top));
+        panel.style.left = `${clampedLeft}px`;
+        panel.style.top = `${clampedTop}px`;
+    }
+}
+
 function postHostState(overlay, type) {
     const frame = overlay?.querySelector('iframe');
     if (frame?.contentWindow) {
@@ -71,7 +91,7 @@ function createOverlay() {
     frame.title = '심심풀이 미니게임';
     frame.allow = 'autoplay';
     const gameUrl = new URL('./game.html', import.meta.url);
-    gameUrl.searchParams.set('v', '9.2.1');
+    gameUrl.searchParams.set('v', '9.2.2');
     frame.src = gameUrl.href;
     frame.addEventListener('load', () => syncGameContext(overlay));
     const close = document.createElement('button');
@@ -129,6 +149,11 @@ function createOverlay() {
     const stopResize = () => { resizing = null; };
     resizeHandle.addEventListener('pointerup', stopResize);
     resizeHandle.addEventListener('pointercancel', stopResize);
+    const onWinResize = () => {
+        if (overlay.classList.contains('active')) clampPanelToViewport(overlay);
+    };
+    window.addEventListener('resize', onWinResize);
+    window.addEventListener('orientationchange', onWinResize);
     document.body.append(overlay);
     return overlay;
 }
@@ -139,6 +164,7 @@ function openMiniGames() {
         const overlay = createOverlay();
         syncGameContext(overlay);
         overlay.classList.add('active');
+        clampPanelToViewport(overlay);
         postHostState(overlay, 'resume');
     }, 50);
     return '';
